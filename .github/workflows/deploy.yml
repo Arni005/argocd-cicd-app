@@ -54,3 +54,22 @@ jobs:
           git add deployment.yaml
           git commit -m "Update application image"
           git push origin main
+      - name: Checkout GitOps Repository
+        uses: actions/checkout@v4
+        with:
+          repository: Arni005/argocd-cicd-gitops
+          token: ${{ secrets.GITOPS_TOKEN }}
+          path: gitops
+
+      - name: Update Deployment Image
+        run: |
+          sed -i "s|image: .*|image: arni005/argocd-cicd-app:${GITHUB_SHA}|" gitops/deployment.yaml
+
+      - name: Push GitOps Changes
+        run: |
+          cd gitops
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git add deployment.yaml
+          git commit -m "Update application image to ${GITHUB_SHA}"
+          git push origin HEAD:main
